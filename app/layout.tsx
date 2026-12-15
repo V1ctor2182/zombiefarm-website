@@ -1,15 +1,25 @@
 import type { Metadata } from "next";
-import { Inter, Creepster } from "next/font/google";
+import { Crimson_Text, Creepster, Caveat } from "next/font/google";
 import "./globals.css";
 
-const inter = Inter({
-  variable: "--font-inter",
+// Gothic serif body font - elegant and readable
+const crimsonText = Crimson_Text({
+  variable: "--font-crimson",
+  weight: ["400", "600", "700"],
   subsets: ["latin"],
 });
 
+// Display font for titles - spooky/horror
 const creepster = Creepster({
   variable: "--font-creepster",
   weight: "400",
+  subsets: ["latin"],
+});
+
+// Handwritten accent font - for labels and captions
+const caveat = Caveat({
+  variable: "--font-caveat",
+  weight: ["400", "500", "600", "700"],
   subsets: ["latin"],
 });
 
@@ -49,7 +59,7 @@ export default function RootLayout({
 }>) {
   return (
     <html lang="en">
-      <body className={`${inter.variable} ${creepster.variable} font-sans antialiased`}>
+      <body className={`${crimsonText.variable} ${creepster.variable} ${caveat.variable} font-sans antialiased`}>
         {children}
       </body>
     </html>

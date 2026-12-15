@@ -22,6 +22,18 @@ export {
   FenceSilhouetteIcon,
 } from "./FarmIcons";
 
+// Occult/ritual icons (Cult of the Lamb style)
+export {
+  OccultEyeIcon,
+  RitualEyeIcon,
+  CandleIcon,
+  WaxSealIcon,
+  RitualCircleIcon,
+  SkullIcon as OccultSkullIcon,
+  GravestoneIcon as OccultGravestoneIcon,
+  BoneIcon as OccultBoneIcon,
+} from "./occult-icons";
+
 // Re-export lucide icons used in the project
 export {
   Paintbrush,

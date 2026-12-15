@@ -1,8 +1,7 @@
 "use client";
 
 import { useState, useTransition } from "react";
-import { motion } from "framer-motion";
-import { Button } from "@/components/ui/button";
+import { motion, useReducedMotion } from "framer-motion";
 import { Input } from "@/components/ui/input";
 import {
   Select,
@@ -12,6 +11,10 @@ import {
   SelectValue,
 } from "@/components/ui/select";
 import { submitWaitlist } from "@/app/actions/waitlist";
+import { RibbonButton } from "@/components/ui/ribbon-button";
+import { SmokyBackground } from "@/components/decorations/smoky-blob";
+import { PaperFrame } from "@/components/decorations/paper-frame";
+import { RitualCircleIcon, CandleIcon, SkullIcon } from "@/components/icons";
 
 const interests = [
   { value: "farming", label: "The Growing" },
@@ -32,6 +35,7 @@ export function WaitlistForm({ variant = "default", className = "" }: WaitlistFo
   const [status, setStatus] = useState<"idle" | "success" | "error">("idle");
   const [message, setMessage] = useState("");
   const [isPending, startTransition] = useTransition();
+  const shouldReduceMotion = useReducedMotion();
 
   const handleSubmit = (e: React.FormEvent) => {
     e.preventDefault();
@@ -69,18 +73,19 @@ export function WaitlistForm({ variant = "default", className = "" }: WaitlistFo
           onChange={(e) => setEmail(e.target.value)}
           required
           disabled={isPending || status === "success"}
-          className="bg-[#151022] border-[#F5F5DC]/20 text-[#F5F5DC] placeholder:text-[#F5F5DC]/40 focus:border-[#4ADE80] h-12"
+          className="bg-charcoal border-paper-cream/20 text-paper-cream placeholder:text-paper-cream/40 focus:border-cyan-ice h-12"
         />
-        <Button
+        <RibbonButton
           type="submit"
+          variant="crimson"
+          size="md"
           disabled={isPending || status === "success"}
-          className="glow-toxic bg-[#4ADE80] hover:bg-[#3FCF70] text-[#0B0A10] font-bold h-12 px-6 rounded-lg whitespace-nowrap"
         >
           {isPending ? "Joining..." : status === "success" ? "Joined!" : "Join Waitlist"}
-        </Button>
+        </RibbonButton>
 
         {message && (
-          <p className={`text-sm mt-2 ${status === "success" ? "text-[#4ADE80]" : "text-[#DC2626]"}`}>
+          <p className={`text-sm mt-2 ${status === "success" ? "text-cyan-ice" : "text-crimson"}`}>
             {message}
           </p>
         )}
@@ -109,18 +114,20 @@ export function WaitlistForm({ variant = "default", className = "" }: WaitlistFo
           onChange={(e) => setEmail(e.target.value)}
           required
           disabled={isPending || status === "success"}
-          className="bg-[#0B0A10] border-[#F5F5DC]/20 text-[#F5F5DC] placeholder:text-[#F5F5DC]/40 focus:border-[#4ADE80]"
+          className="bg-charcoal-dark border-paper-cream/20 text-paper-cream placeholder:text-paper-cream/40 focus:border-cyan-ice"
         />
-        <Button
+        <RibbonButton
           type="submit"
+          variant="crimson"
+          size="sm"
           disabled={isPending || status === "success"}
-          className="w-full bg-[#4ADE80] hover:bg-[#3FCF70] text-[#0B0A10] font-semibold"
+          className="w-full"
         >
           {isPending ? "..." : status === "success" ? "You're In!" : "Get Notified"}
-        </Button>
+        </RibbonButton>
 
         {message && (
-          <p className={`text-xs ${status === "success" ? "text-[#4ADE80]" : "text-[#DC2626]"}`}>
+          <p className={`text-xs ${status === "success" ? "text-cyan-ice" : "text-crimson"}`}>
             {message}
           </p>
         )}
@@ -128,28 +135,67 @@ export function WaitlistForm({ variant = "default", className = "" }: WaitlistFo
     );
   }
 
-  // Default full variant
+  // Default full variant - Ritual Altar Design
   return (
-    <section id="waitlist" className="relative py-24 md:py-32 overflow-hidden bg-vignette bg-grain">
-      {/* Background */}
-      <div className="absolute inset-0 bg-gradient-to-b from-[#0B0A10] via-[#151022] to-[#0B0A10]" />
+    <section id="waitlist" className="relative py-24 md:py-32 overflow-hidden bg-charcoal-dark">
+      {/* Smoky atmospheric background */}
+      <SmokyBackground variant="dramatic" />
 
-      {/* Subtle organic texture */}
-      <div
-        className="absolute inset-0 opacity-[0.02]"
-        style={{
-          backgroundImage: `
-            radial-gradient(ellipse at 40% 30%, rgba(74, 222, 128, 0.5) 0%, transparent 50%),
-            radial-gradient(ellipse at 60% 70%, rgba(45, 27, 78, 0.6) 0%, transparent 50%)
-          `,
-        }}
-      />
+      {/* Large glowing ritual circle behind form */}
+      <motion.div
+        className="absolute top-1/2 left-1/2 -translate-x-1/2 -translate-y-1/2 pointer-events-none"
+        animate={shouldReduceMotion ? {} : { rotate: 360 }}
+        transition={{ duration: 120, repeat: Infinity, ease: "linear" }}
+      >
+        <RitualCircleIcon size={600} className="text-crimson opacity-20" />
+      </motion.div>
 
-      {/* Breathing ambient elements */}
-      <div className="absolute inset-0 overflow-hidden">
-        <div className="absolute top-1/4 -left-32 w-64 h-64 rounded-full bg-[#4ADE80]/10 blur-3xl animate-breathe-slow" />
-        <div className="absolute bottom-1/4 -right-32 w-64 h-64 rounded-full bg-[#2D1B4E]/40 blur-3xl animate-breathe" style={{ animationDelay: '2s' }} />
-        <div className="absolute top-1/2 left-1/2 -translate-x-1/2 -translate-y-1/2 w-[500px] h-[300px] rounded-full bg-[#4ADE80]/5 blur-3xl animate-breathe-slow pointer-events-none" style={{ animationDelay: '1s' }} />
+      {/* Secondary inner ritual circle - counter rotation */}
+      <motion.div
+        className="absolute top-1/2 left-1/2 -translate-x-1/2 -translate-y-1/2 pointer-events-none"
+        animate={shouldReduceMotion ? {} : { rotate: -360 }}
+        transition={{ duration: 90, repeat: Infinity, ease: "linear" }}
+      >
+        <RitualCircleIcon size={400} className="text-cyan-ice opacity-10" />
+      </motion.div>
+
+      {/* Floating candles - left side */}
+      <motion.div
+        className="absolute top-1/4 left-8 md:left-16 lg:left-32 hidden md:block"
+        animate={shouldReduceMotion ? {} : { y: [-5, 5, -5] }}
+        transition={{ duration: 4, repeat: Infinity, ease: "easeInOut" as const }}
+      >
+        <div className={shouldReduceMotion ? "" : "animate-candle"}>
+          <CandleIcon size={48} className="text-gold-accent" />
+        </div>
+        {/* Candle glow */}
+        <div
+          className="absolute -top-4 left-1/2 -translate-x-1/2 w-10 h-10 rounded-full blur-xl"
+          style={{ background: "rgba(255, 107, 53, 0.5)" }}
+        />
+      </motion.div>
+
+      {/* Floating candles - right side */}
+      <motion.div
+        className="absolute top-1/3 right-8 md:right-16 lg:right-32 hidden md:block"
+        animate={shouldReduceMotion ? {} : { y: [5, -5, 5] }}
+        transition={{ duration: 5, repeat: Infinity, ease: "easeInOut" as const }}
+      >
+        <div className={shouldReduceMotion ? "" : "animate-candle"}>
+          <CandleIcon size={44} className="text-gold-accent" />
+        </div>
+        <div
+          className="absolute -top-4 left-1/2 -translate-x-1/2 w-8 h-8 rounded-full blur-xl"
+          style={{ background: "rgba(255, 107, 53, 0.4)" }}
+        />
+      </motion.div>
+
+      {/* Decorative skulls */}
+      <div className="absolute bottom-24 left-12 opacity-15 hidden lg:block">
+        <SkullIcon size={56} className="text-paper-cream" />
+      </div>
+      <div className="absolute bottom-32 right-16 opacity-10 hidden lg:block">
+        <SkullIcon size={48} className="text-paper-cream" />
       </div>
 
       <div className="relative z-10 container mx-auto px-6">
@@ -160,26 +206,50 @@ export function WaitlistForm({ variant = "default", className = "" }: WaitlistFo
           transition={{ duration: 0.6 }}
           className="max-w-xl mx-auto"
         >
-          {/* Card */}
-          <div className="bg-[#151022]/80 backdrop-blur-sm border border-[#F5F5DC]/10 rounded-2xl p-8 md:p-10">
-            {/* Header */}
+          {/* Paper scroll form container */}
+          <PaperFrame
+            variant="cream"
+            tornEdges="all"
+            rotation={0}
+            showTape
+            hoverLift={false}
+            className="p-8 md:p-10"
+          >
+            {/* Header with occult styling */}
             <div className="text-center mb-8">
-              <div className="inline-flex items-center justify-center w-16 h-16 rounded-full bg-[#4ADE80]/10 mb-4">
-                <svg className="w-8 h-8 text-[#4ADE80]" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2">
-                  <path d="M12 2L12 6M12 18L12 22M4 12L2 12M22 12L20 12M6.34 6.34L4.93 4.93M19.07 4.93L17.66 6.34M17.66 17.66L19.07 19.07M4.93 19.07L6.34 17.66" />
-                  <circle cx="12" cy="12" r="4" />
+              {/* Ritual eye icon */}
+              <div className="inline-flex items-center justify-center w-16 h-16 rounded-full bg-crimson/10 border-2 border-crimson/30 mb-4">
+                <svg className="w-8 h-8 text-crimson" viewBox="0 0 24 24" fill="none">
+                  {/* Eye shape */}
+                  <path
+                    d="M12 5C7 5 3 9 2 12C3 15 7 19 12 19C17 19 21 15 22 12C21 9 17 5 12 5Z"
+                    fill="currentColor"
+                    opacity="0.2"
+                  />
+                  <path
+                    d="M12 5C7 5 3 9 2 12C3 15 7 19 12 19C17 19 21 15 22 12C21 9 17 5 12 5Z"
+                    stroke="currentColor"
+                    strokeWidth="1.5"
+                    fill="none"
+                  />
+                  <circle cx="12" cy="12" r="4" fill="currentColor" />
+                  <circle cx="12" cy="12" r="2" fill="#f5f0e6" />
                 </svg>
               </div>
-              <h2 className="font-[family-name:var(--font-creepster)] text-3xl md:text-4xl text-[#F5F5DC] tracking-wide mb-2">
+
+              <h2 className="font-[family-name:var(--font-creepster)] text-3xl md:text-4xl text-charcoal-dark tracking-wider mb-2">
                 Rise from the Grave First
               </h2>
-              <p className="text-[#F5F5DC]/60">
+              <p
+                className="text-charcoal/70"
+                style={{ fontFamily: "var(--font-caveat)", fontSize: "1.2rem" }}
+              >
                 The soil is warming. Be there when it breaks.
               </p>
             </div>
 
             {/* Form */}
-            <form onSubmit={handleSubmit} className="space-y-4">
+            <form onSubmit={handleSubmit} className="space-y-5">
               {/* Honeypot */}
               <input
                 type="text"
@@ -192,8 +262,11 @@ export function WaitlistForm({ variant = "default", className = "" }: WaitlistFo
               />
 
               <div>
-                <label htmlFor="email" className="block text-sm font-medium text-[#F5F5DC]/80 mb-2">
-                  Email Address
+                <label
+                  htmlFor="email"
+                  className="block text-sm font-semibold text-charcoal-dark mb-2 uppercase tracking-wide"
+                >
+                  Your Sigil (Email)
                 </label>
                 <Input
                   id="email"
@@ -203,28 +276,31 @@ export function WaitlistForm({ variant = "default", className = "" }: WaitlistFo
                   onChange={(e) => setEmail(e.target.value)}
                   required
                   disabled={isPending || status === "success"}
-                  className="bg-[#0B0A10] border-[#F5F5DC]/20 text-[#F5F5DC] placeholder:text-[#F5F5DC]/40 focus:border-[#4ADE80] h-12"
+                  className="bg-paper-aged border-gold-accent/50 text-charcoal-dark placeholder:text-charcoal/40 focus:border-crimson h-12 rounded-none"
                 />
               </div>
 
               <div>
-                <label htmlFor="interest" className="block text-sm font-medium text-[#F5F5DC]/80 mb-2">
-                  What calls to you?
+                <label
+                  htmlFor="interest"
+                  className="block text-sm font-semibold text-charcoal-dark mb-2 uppercase tracking-wide"
+                >
+                  What Calls to You?
                 </label>
                 <Select
                   value={interest}
                   onValueChange={setInterest}
                   disabled={isPending || status === "success"}
                 >
-                  <SelectTrigger className="bg-[#0B0A10] border-[#F5F5DC]/20 text-[#F5F5DC] h-12">
-                    <SelectValue placeholder="Select your interest..." />
+                  <SelectTrigger className="bg-paper-aged border-gold-accent/50 text-charcoal-dark h-12 rounded-none">
+                    <SelectValue placeholder="Choose your path..." />
                   </SelectTrigger>
-                  <SelectContent className="bg-[#151022] border-[#F5F5DC]/20">
+                  <SelectContent className="bg-paper-cream border-gold-accent/50 rounded-none">
                     {interests.map((item) => (
                       <SelectItem
                         key={item.value}
                         value={item.value}
-                        className="text-[#F5F5DC] focus:bg-[#2D1B4E] focus:text-[#F5F5DC]"
+                        className="text-charcoal-dark focus:bg-gold-accent/20 focus:text-charcoal-dark rounded-none"
                       >
                         {item.label}
                       </SelectItem>
@@ -233,43 +309,72 @@ export function WaitlistForm({ variant = "default", className = "" }: WaitlistFo
                 </Select>
               </div>
 
-              <Button
-                type="submit"
-                disabled={isPending || status === "success"}
-                className="w-full glow-toxic bg-[#4ADE80] hover:bg-[#3FCF70] text-[#0B0A10] font-bold text-lg h-14 rounded-xl transition-all duration-300 hover:scale-[1.02]"
-              >
-                {isPending ? (
-                  <span className="flex items-center gap-2">
-                    <svg className="animate-spin h-5 w-5" viewBox="0 0 24 24">
-                      <circle className="opacity-25" cx="12" cy="12" r="10" stroke="currentColor" strokeWidth="4" fill="none" />
-                      <path className="opacity-75" fill="currentColor" d="M4 12a8 8 0 018-8V0C5.373 0 0 5.373 0 12h4z" />
-                    </svg>
-                    Summoning...
-                  </span>
-                ) : status === "success" ? (
-                  <span className="flex items-center gap-2">
-                    <svg className="w-5 h-5" viewBox="0 0 20 20" fill="currentColor">
-                      <path fillRule="evenodd" d="M16.707 5.293a1 1 0 010 1.414l-8 8a1 1 0 01-1.414 0l-4-4a1 1 0 011.414-1.414L8 12.586l7.293-7.293a1 1 0 011.414 0z" clipRule="evenodd" />
-                    </svg>
-                    Welcome to the Horde!
-                  </span>
-                ) : (
-                  "Join the Horde"
-                )}
-              </Button>
+              {/* Ribbon submit button */}
+              <div className="pt-2">
+                <RibbonButton
+                  type="submit"
+                  variant="crimson"
+                  size="lg"
+                  glowing
+                  disabled={isPending || status === "success"}
+                  className="w-full"
+                >
+                  {isPending ? (
+                    <span className="flex items-center justify-center gap-2">
+                      <svg className="animate-spin h-5 w-5" viewBox="0 0 24 24">
+                        <circle
+                          className="opacity-25"
+                          cx="12"
+                          cy="12"
+                          r="10"
+                          stroke="currentColor"
+                          strokeWidth="4"
+                          fill="none"
+                        />
+                        <path
+                          className="opacity-75"
+                          fill="currentColor"
+                          d="M4 12a8 8 0 018-8V0C5.373 0 0 5.373 0 12h4z"
+                        />
+                      </svg>
+                      Summoning...
+                    </span>
+                  ) : status === "success" ? (
+                    <span className="flex items-center justify-center gap-2">
+                      <svg className="w-5 h-5" viewBox="0 0 20 20" fill="currentColor">
+                        <path
+                          fillRule="evenodd"
+                          d="M16.707 5.293a1 1 0 010 1.414l-8 8a1 1 0 01-1.414 0l-4-4a1 1 0 011.414-1.414L8 12.586l7.293-7.293a1 1 0 011.414 0z"
+                          clipRule="evenodd"
+                        />
+                      </svg>
+                      Welcome to the Horde!
+                    </span>
+                  ) : (
+                    "Join the Horde"
+                  )}
+                </RibbonButton>
+              </div>
 
               {message && status === "error" && (
-                <p className="text-sm text-center text-[#DC2626]">{message}</p>
+                <p className="text-sm text-center text-crimson font-semibold">{message}</p>
               )}
             </form>
 
-            {/* Social proof */}
-            <div className="mt-6 pt-6 border-t border-[#F5F5DC]/10 text-center">
-              <p className="text-sm text-[#F5F5DC]/50">
-                <span className="text-[#4ADE80] font-semibold">1,247</span> souls in the waiting dark
-              </p>
+            {/* Social proof with wax seal styling */}
+            <div className="mt-8 pt-6 border-t-2 border-dashed border-gold-accent/30 text-center">
+              <div className="flex items-center justify-center gap-2">
+                <div className="w-2 h-2 rounded-full bg-crimson" />
+                <p
+                  className="text-charcoal/70"
+                  style={{ fontFamily: "var(--font-caveat)", fontSize: "1.1rem" }}
+                >
+                  <span className="text-crimson font-bold">1,247</span> souls already waiting in the dark
+                </p>
+                <div className="w-2 h-2 rounded-full bg-crimson" />
+              </div>
             </div>
-          </div>
+          </PaperFrame>
         </motion.div>
       </div>
     </section>

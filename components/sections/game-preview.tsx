@@ -1,88 +1,77 @@
 "use client";
 
-import { motion, useReducedMotion, useScroll, useTransform } from "framer-motion";
-import { useRef } from "react";
+import { motion, useReducedMotion } from "framer-motion";
 import Image from "next/image";
-import { Card, CardContent } from "@/components/ui/card";
+import { PaperFrame } from "@/components/decorations/paper-frame";
+import { SmokyBackground } from "@/components/decorations/smoky-blob";
+import { RitualCircleIcon, CandleIcon } from "@/components/icons";
 
 const screenshots = [
   {
     title: "Cultivate the Cursed",
     image: "/assets/screenshots/farm-overview.png",
-    description: "Every plot holds a promise. Every grave, a soldier waiting to rise.",
-    color: "#4ADE80",
+    caption: "Every plot holds a promise...",
+    position: "main",
   },
   {
     title: "Unleash the Horde",
     image: "/assets/screenshots/combat-side-scroller.png",
-    description: "They built walls. You grew an answer.",
-    color: "#DC2626",
+    caption: "They built walls. You grew an answer.",
+    position: "left",
   },
   {
     title: "Claim the World",
     image: "/assets/screenshots/world-map.png",
-    description: "From frozen wastes to burning peaks—the dead march everywhere.",
-    color: "#93C5FD",
+    caption: "The dead march everywhere",
+    position: "right",
   },
 ];
 
-const containerVariants = {
-  hidden: { opacity: 0 },
-  visible: {
-    opacity: 1,
-    transition: {
-      staggerChildren: 0.15,
-      delayChildren: 0.2,
-    },
-  },
-};
-
-const cardVariants = {
-  hidden: { opacity: 0, y: 30 },
-  visible: {
+const fadeUpVariants = {
+  hidden: { opacity: 0, y: 40 },
+  visible: (i: number) => ({
     opacity: 1,
     y: 0,
     transition: {
-      duration: 0.6,
-      ease: "easeOut" as const,
+      duration: 0.7,
+      delay: i * 0.15,
+      ease: [0.25, 0.4, 0.25, 1] as const,
     },
-  },
+  }),
 };
 
 export function GamePreview() {
   const shouldReduceMotion = useReducedMotion();
-  const sectionRef = useRef<HTMLElement>(null);
-
-  const { scrollYProgress } = useScroll({
-    target: sectionRef,
-    offset: ["start end", "end start"]
-  });
-
-  const backgroundY = useTransform(scrollYProgress, [0, 1], ["0%", "15%"]);
 
   return (
-    <section ref={sectionRef} className="relative py-24 md:py-32 overflow-hidden bg-vignette bg-grain">
-      {/* Atmospheric world map background with parallax */}
+    <section className="relative py-24 md:py-32 overflow-hidden bg-charcoal-dark">
+      {/* Smoky atmospheric background */}
+      <SmokyBackground variant="subtle" />
+
+      {/* Large decorative ritual circle */}
+      <div className="absolute top-1/2 left-1/2 -translate-x-1/2 -translate-y-1/2 opacity-[0.04] pointer-events-none">
+        <RitualCircleIcon size={900} className="text-crimson" />
+      </div>
+
+      {/* Floating candles */}
       <motion.div
-        className="absolute inset-0 overflow-hidden"
-        style={{ y: shouldReduceMotion ? 0 : backgroundY }}
+        className="absolute top-24 left-12 hidden xl:block"
+        animate={shouldReduceMotion ? {} : { y: [-3, 3, -3] }}
+        transition={{ duration: 4, repeat: Infinity, ease: "easeInOut" as const }}
       >
-        <Image
-          src="/assets/screenshots/world-map.png"
-          alt=""
-          fill
-          className="bg-screenshot-atmosphere object-cover pixel-art bg-fade-mask-radial"
-          aria-hidden="true"
-        />
+        <div className={shouldReduceMotion ? "" : "animate-candle"}>
+          <CandleIcon size={40} className="text-gold-accent opacity-30" />
+        </div>
       </motion.div>
-
-      {/* Background gradient overlay */}
-      <div className="absolute inset-0 bg-gradient-to-b from-[#0B0A10]/85 via-[#151022]/80 to-[#0B0A10]/90" />
-
-      {/* Breathing ambient glows */}
-      <div className="absolute top-1/2 left-1/2 -translate-x-1/2 -translate-y-1/2 w-[800px] h-[400px] rounded-full bg-[#2D1B4E]/20 blur-3xl pointer-events-none animate-breathe-slow" />
-      <div className="absolute top-1/4 -right-32 w-64 h-64 rounded-full bg-[#4ADE80]/10 blur-3xl pointer-events-none animate-breathe" style={{ animationDelay: '1.5s' }} />
-      <div className="absolute bottom-1/4 -left-32 w-72 h-72 rounded-full bg-[#93C5FD]/10 blur-3xl pointer-events-none animate-breathe-slow" style={{ animationDelay: '3s' }} />
+      <motion.div
+        className="absolute bottom-32 right-16 hidden xl:block"
+        animate={shouldReduceMotion ? {} : { y: [3, -3, 3] }}
+        transition={{ duration: 5, repeat: Infinity, ease: "easeInOut" as const }}
+      >
+        <div className={shouldReduceMotion ? "" : "animate-candle"}>
+          <CandleIcon size={36} className="text-gold-accent opacity-25" />
+        </div>
+      </motion.div>
 
       <div className="relative z-10 container mx-auto px-6">
         {/* Section header */}
@@ -91,80 +80,186 @@ export function GamePreview() {
           whileInView={{ opacity: 1, y: 0 }}
           viewport={{ once: true, margin: "-100px" }}
           transition={{ duration: 0.6 }}
-          className="text-center mb-16"
+          className="text-center mb-16 md:mb-20"
         >
-          <span className="inline-block px-4 py-1.5 rounded-full bg-[#4ADE80]/10 border border-[#4ADE80]/20 text-[#4ADE80] text-sm font-medium mb-4">
-            Glimpse the Grave
+          <span className="inline-flex items-center gap-2 px-4 py-2 rounded-full bg-charcoal/80 border border-green-500/30 mb-6">
+            <span className="relative flex h-2 w-2">
+              <span className="animate-ping absolute inline-flex h-full w-full rounded-full bg-green-400 opacity-75"></span>
+              <span className="relative inline-flex rounded-full h-2 w-2 bg-green-400"></span>
+            </span>
+            <span className="text-sm text-paper-cream/80 tracking-wide uppercase font-semibold">
+              Glimpse the Grave
+            </span>
           </span>
-          <h2 className="font-[family-name:var(--font-creepster)] text-4xl md:text-5xl lg:text-6xl text-[#F5F5DC] tracking-wide mb-4">
+
+          <h2 className="font-[family-name:var(--font-creepster)] text-4xl md:text-5xl lg:text-6xl text-paper-cream tracking-wider mb-4">
             Witness the Work
           </h2>
-          <p className="text-[#F5F5DC]/60 text-lg max-w-xl mx-auto">
+          <p className="text-paper-cream/60 text-lg max-w-xl mx-auto">
             From seedling to siege. From soil to ruin.
           </p>
         </motion.div>
 
-        {/* Screenshots grid */}
-        <motion.div
-          variants={containerVariants}
-          initial="hidden"
-          whileInView="visible"
-          viewport={{ once: true, margin: "-50px" }}
-          className="grid grid-cols-1 md:grid-cols-3 gap-6 max-w-6xl mx-auto"
-        >
-          {screenshots.map((item) => (
-            <motion.div
-              key={item.title}
-              variants={cardVariants}
-              whileHover={shouldReduceMotion ? {} : { y: -6, transition: { duration: 0.25 } }}
+        {/* Layered screenshots showcase */}
+        <div className="relative max-w-5xl mx-auto">
+          {/* Main central frame */}
+          <motion.div
+            custom={0}
+            variants={fadeUpVariants}
+            initial="hidden"
+            whileInView="visible"
+            viewport={{ once: true }}
+            className="relative z-20"
+          >
+            <PaperFrame
+              variant="cream"
+              tornEdges="all"
+              rotation={0}
+              showTape
+              hoverLift={!shouldReduceMotion}
+              className="p-5 mx-auto max-w-3xl"
             >
-              <Card
-                className="group bg-[#151022]/80 border-[#F5F5DC]/10 hover:border-[#4ADE80]/30 transition-all duration-300 overflow-hidden h-full backdrop-blur-sm"
-              >
-                {/* Hover glow - enhanced */}
-                <div
-                  className="absolute inset-0 opacity-0 group-hover:opacity-100 transition-opacity duration-500 pointer-events-none"
-                  style={{
-                    background: `radial-gradient(circle at 50% 30%, ${item.color}25 0%, transparent 60%)`,
-                    boxShadow: `0 20px 60px ${item.color}20`,
-                  }}
+              <div className="relative aspect-video rounded-sm overflow-hidden bg-charcoal-dark">
+                <Image
+                  src={screenshots[0].image}
+                  alt={screenshots[0].title}
+                  width={800}
+                  height={450}
+                  priority
+                  className="w-full h-full object-contain pixel-art"
                 />
+                {/* Vignette overlay */}
+                <div
+                  className="absolute inset-0 pointer-events-none"
+                  style={{ boxShadow: "inset 0 0 60px rgba(0,0,0,0.5)" }}
+                />
+              </div>
 
-                <CardContent className="p-4 relative">
-                  {/* Screenshot container */}
-                  <motion.div
-                    className="aspect-video bg-black/40 rounded-lg overflow-hidden mb-4"
-                    whileHover={shouldReduceMotion ? {} : { scale: 1.02 }}
-                    transition={shouldReduceMotion ? { duration: 0 } : { duration: 0.3 }}
-                  >
-                    <Image
-                      src={item.image}
-                      alt={item.description}
-                      width={600}
-                      height={338}
-                      sizes="(max-width: 768px) 100vw, (max-width: 1200px) 50vw, 33vw"
-                      className="w-full h-full object-contain pixel-art"
-                    />
-                  </motion.div>
+              {/* Caption */}
+              <div className="mt-4 text-center">
+                <h3 className="font-[family-name:var(--font-creepster)] text-2xl text-charcoal-dark tracking-wide mb-1">
+                  {screenshots[0].title}
+                </h3>
+                <p
+                  className="text-charcoal/70"
+                  style={{ fontFamily: "var(--font-caveat)", fontSize: "1.2rem" }}
+                >
+                  {screenshots[0].caption}
+                </p>
+              </div>
+            </PaperFrame>
+          </motion.div>
 
-                  {/* Title */}
-                  <h3
-                    className="font-bold text-lg text-[#F5F5DC] mb-2 group-hover:transition-colors duration-300"
-                    style={{ color: undefined }}
-                  >
-                    <span className="group-hover:text-[#4ADE80] transition-colors duration-300">
-                      {item.title}
-                    </span>
-                  </h3>
-
-                  {/* Description */}
-                  <p className="text-sm text-[#F5F5DC]/60 leading-relaxed">
-                    {item.description}
-                  </p>
-                </CardContent>
-              </Card>
+          {/* Left overlapping frame */}
+          <motion.div
+            custom={1}
+            variants={fadeUpVariants}
+            initial="hidden"
+            whileInView="visible"
+            viewport={{ once: true }}
+            className="absolute -left-4 md:left-0 lg:-left-16 top-1/4 z-10 w-48 md:w-64 lg:w-72"
+            style={{ transform: "translateY(-20%)" }}
+          >
+            <motion.div
+              whileHover={shouldReduceMotion ? {} : { scale: 1.05, rotate: -2, zIndex: 30 }}
+              transition={{ duration: 0.3 }}
+            >
+              <PaperFrame
+                variant="aged"
+                tornEdges="bottom"
+                rotation={-8}
+                showPin
+                hoverLift={false}
+                className="p-3"
+              >
+                <div className="relative aspect-video rounded-sm overflow-hidden bg-charcoal-dark">
+                  <Image
+                    src={screenshots[1].image}
+                    alt={screenshots[1].title}
+                    width={400}
+                    height={225}
+                    className="w-full h-full object-contain pixel-art"
+                  />
+                  {/* Vignette */}
+                  <div
+                    className="absolute inset-0 pointer-events-none"
+                    style={{ boxShadow: "inset 0 0 30px rgba(0,0,0,0.4)" }}
+                  />
+                </div>
+                <p
+                  className="text-center text-charcoal/60 mt-2"
+                  style={{ fontFamily: "var(--font-caveat)", fontSize: "0.95rem" }}
+                >
+                  {screenshots[1].caption}
+                </p>
+              </PaperFrame>
             </motion.div>
-          ))}
+          </motion.div>
+
+          {/* Right overlapping frame */}
+          <motion.div
+            custom={2}
+            variants={fadeUpVariants}
+            initial="hidden"
+            whileInView="visible"
+            viewport={{ once: true }}
+            className="absolute -right-4 md:right-0 lg:-right-16 top-1/3 z-10 w-48 md:w-64 lg:w-72"
+            style={{ transform: "translateY(-10%)" }}
+          >
+            <motion.div
+              whileHover={shouldReduceMotion ? {} : { scale: 1.05, rotate: 2, zIndex: 30 }}
+              transition={{ duration: 0.3 }}
+            >
+              <PaperFrame
+                variant="aged"
+                tornEdges="top"
+                rotation={6}
+                showPin
+                hoverLift={false}
+                className="p-3"
+              >
+                <div className="relative aspect-video rounded-sm overflow-hidden bg-charcoal-dark">
+                  <Image
+                    src={screenshots[2].image}
+                    alt={screenshots[2].title}
+                    width={400}
+                    height={225}
+                    className="w-full h-full object-contain pixel-art"
+                  />
+                  {/* Vignette */}
+                  <div
+                    className="absolute inset-0 pointer-events-none"
+                    style={{ boxShadow: "inset 0 0 30px rgba(0,0,0,0.4)" }}
+                  />
+                </div>
+                <p
+                  className="text-center text-charcoal/60 mt-2"
+                  style={{ fontFamily: "var(--font-caveat)", fontSize: "0.95rem" }}
+                >
+                  {screenshots[2].caption}
+                </p>
+              </PaperFrame>
+            </motion.div>
+          </motion.div>
+
+          {/* Decorative shadow beneath the stack */}
+          <div
+            className="absolute bottom-0 left-1/2 -translate-x-1/2 w-3/4 h-8 rounded-full blur-2xl bg-black/30 pointer-events-none"
+            style={{ transform: "translateX(-50%) translateY(100%)" }}
+          />
+        </div>
+
+        {/* Bottom tagline */}
+        <motion.div
+          initial={{ opacity: 0, y: 20 }}
+          whileInView={{ opacity: 1, y: 0 }}
+          viewport={{ once: true }}
+          transition={{ delay: 0.6 }}
+          className="text-center mt-20 md:mt-24"
+        >
+          <p className="text-paper-cream/40 text-sm uppercase tracking-widest">
+            More darkness awaits in the full release
+          </p>
         </motion.div>
       </div>
     </section>
